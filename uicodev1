@@ -1,0 +1,445 @@
+"use client";
+
+import * as React from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { ChevronDown, Mail, Star, Play, Users, Globe, BookOpen } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+
+// Utility function for className merging
+function cn(...classes: (string | undefined | null | boolean)[]): string {
+  return classes.filter(Boolean).join(' ');
+}
+
+// Wave Background Component
+const WaveBackground = () => {
+  const canvasRef = React.useRef<HTMLCanvasElement>(null);
+
+  React.useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    
+    let time = 0;
+    const waveData = Array.from({ length: 6 }).map(() => ({
+      value: Math.random() * 0.3 + 0.1,
+      targetValue: Math.random() * 0.3 + 0.1,
+      speed: Math.random() * 0.015 + 0.005
+    }));
+
+    function resizeCanvas() {
+      if (!canvas) return;
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+
+    function updateWaveData() {
+      waveData.forEach(data => {
+        if (Math.random() < 0.008) data.targetValue = Math.random() * 0.4 + 0.1;
+        const diff = data.targetValue - data.value;
+        data.value += diff * data.speed;
+      });
+    }
+
+    function draw() {
+      if (!ctx || !canvas) return;
+      
+      // Ocean gradient background
+      const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
+      gradient.addColorStop(0, '#0f172a');
+      gradient.addColorStop(0.5, '#1e293b');
+      gradient.addColorStop(1, '#0f766e');
+      
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      waveData.forEach((data, i) => {
+        const freq = data.value * 5;
+        ctx.beginPath();
+        for (let x = 0; x < canvas.width; x++) {
+          const nx = (x / canvas.width) * 2 - 1;
+          const px = nx + i * 0.03 + freq * 0.02;
+          const py = Math.sin(px * 8 + time) * Math.cos(px * 1.5) * freq * 0.08 * ((i + 1) / 6);
+          const y = (py + 1) * canvas.height / 2 + Math.sin(time * 0.5 + i) * 20;
+          x === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+        }
+        
+        const intensity = Math.min(1, freq * 0.4);
+        const r = 20 + intensity * 80;
+        const g = 184 + intensity * 50;
+        const b = 166 + intensity * 60;
+        
+        ctx.lineWidth = 1.5 + i * 0.4;
+        ctx.strokeStyle = `rgba(${r},${g},${b},${0.4 + intensity * 0.3})`;
+        ctx.shadowColor = `rgba(${r},${g},${b},0.3)`;
+        ctx.shadowBlur = 8;
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+      });
+    }
+
+    function animate() {
+      time += 0.015;
+      updateWaveData();
+      draw();
+      requestAnimationFrame(animate);
+    }
+
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+    animate();
+
+    return () => window.removeEventListener('resize', resizeCanvas);
+  }, []);
+
+  return <canvas ref={canvasRef} className="fixed inset-0 w-full h-full -z-10" />;
+};
+
+// Hero Section Component
+const HeroSection = () => {
+  return (
+    <section className="relative min-h-screen flex items-center justify-center px-4 overflow-hidden">
+      <div className="absolute inset-0 bg-gradient-to-b from-teal-900/20 via-transparent to-blue-900/20" />
+      
+      <div className="container mx-auto text-center relative z-10">
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8 }}
+          className="max-w-4xl mx-auto"
+        >
+          <motion.div
+            initial={{ scale: 0.9 }}
+            animate={{ scale: 1 }}
+            transition={{ duration: 0.6, delay: 0.2 }}
+            className="inline-flex items-center gap-2 bg-teal-500/10 border border-teal-400/30 rounded-full px-4 py-2 mb-6"
+          >
+            <Globe className="h-4 w-4 text-teal-400" />
+            <span className="text-sm text-teal-300">বাংলা ভাষা ও সংস্কৃতি</span>
+          </motion.div>
+          
+          <h1 className="text-5xl md:text-7xl font-bold mb-6 bg-gradient-to-r from-teal-200 via-blue-200 to-cyan-200 bg-clip-text text-transparent">
+            বাংলা সংস্কৃতির
+            <br />
+            <span className="text-4xl md:text-6xl">অসীম জগত</span>
+          </h1>
+          
+          <p className="text-xl md:text-2xl text-slate-300 mb-8 max-w-2xl mx-auto leading-relaxed">
+            Discover the rich heritage of Bengali culture through premium entertainment, 
+            language learning, and authentic cultural experiences.
+          </p>
+          
+          <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
+            <Button 
+              size="lg" 
+              className="bg-gradient-to-r from-teal-500 to-blue-500 hover:from-teal-600 hover:to-blue-600 text-white px-8 py-3 rounded-full text-lg font-semibold shadow-lg hover:shadow-xl transition-all duration-300"
+            >
+              <Play className="h-5 w-5 mr-2" />
+              Start Your Journey
+            </Button>
+            <Button 
+              variant="outline" 
+              size="lg"
+              className="border-teal-400/50 text-teal-300 hover:bg-teal-500/10 px-8 py-3 rounded-full text-lg"
+            >
+              <BookOpen className="h-5 w-5 mr-2" />
+              Learn Bengali
+            </Button>
+          </div>
+          
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 1, duration: 0.6 }}
+            className="mt-12 flex items-center justify-center gap-8 text-slate-400"
+          >
+            <div className="flex items-center gap-2">
+              <Users className="h-5 w-5 text-teal-400" />
+              <span>10,000+ Learners</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <Star className="h-5 w-5 text-yellow-400" />
+              <span>4.9/5 Rating</span>
+            </div>
+          </motion.div>
+        </motion.div>
+      </div>
+    </section>
+  );
+};
+
+// Testimonials Section Component
+const TestimonialsSection = () => {
+  const testimonials = [
+    {
+      name: "আয়েশা রহমান",
+      role: "Language Enthusiast",
+      content: "This platform has transformed my understanding of Bengali literature and culture. The content is authentic and beautifully presented.",
+      rating: 5,
+      avatar: "AR"
+    },
+    {
+      name: "David Chen",
+      role: "Cultural Researcher",
+      content: "As someone studying South Asian cultures, this subscription service provides invaluable insights into Bengali traditions and modern expressions.",
+      rating: 5,
+      avatar: "DC"
+    },
+    {
+      name: "প্রিয়া দাস",
+      role: "Heritage Preservationist",
+      content: "Finally, a platform that celebrates our rich Bengali heritage while making it accessible to the global community. Absolutely wonderful!",
+      rating: 5,
+      avatar: "PD"
+    }
+  ];
+
+  return (
+    <section className="py-20 px-4 relative">
+      <div className="absolute inset-0 bg-gradient-to-b from-transparent via-teal-900/5 to-transparent" />
+      
+      <div className="container mx-auto relative z-10">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6 }}
+          viewport={{ once: true }}
+          className="text-center mb-16"
+        >
+          <h2 className="text-4xl md:text-5xl font-bold mb-4 bg-gradient-to-r from-teal-200 to-blue-200 bg-clip-text text-transparent">
+            What Our Community Says
+          </h2>
+          <p className="text-xl text-slate-400 max-w-2xl mx-auto">
+            Join thousands of learners and culture enthusiasts who have discovered the beauty of Bengali heritage
+          </p>
+        </motion.div>
+
+        <div className="grid md:grid-cols-3 gap-8 max-w-6xl mx-auto">
+          {testimonials.map((testimonial, index) => (
+            <motion.div
+              key={index}
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: index * 0.1 }}
+              viewport={{ once: true }}
+            >
+              <Card className="p-6 bg-gradient-to-br from-slate-800/50 to-slate-900/50 border-teal-500/20 backdrop-blur-sm hover:border-teal-400/40 transition-all duration-300">
+                <div className="flex items-center gap-1 mb-4">
+                  {[...Array(testimonial.rating)].map((_, i) => (
+                    <Star key={i} className="h-4 w-4 fill-yellow-400 text-yellow-400" />
+                  ))}
+                </div>
+                
+                <p className="text-slate-300 mb-6 leading-relaxed">
+                  "{testimonial.content}"
+                </p>
+                
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-full bg-gradient-to-r from-teal-500 to-blue-500 flex items-center justify-center text-white font-semibold">
+                    {testimonial.avatar}
+                  </div>
+                  <div>
+                    <div className="font-semibold text-slate-200">{testimonial.name}</div>
+                    <div className="text-sm text-slate-400">{testimonial.role}</div>
+                  </div>
+                </div>
+              </Card>
+            </motion.div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+};
+
+// FAQ Section Component
+interface FaqSectionProps {
+  title: string;
+  description?: string;
+  items: {
+    question: string;
+    answer: string;
+  }[];
+  contactInfo?: {
+    title: string;
+    description: string;
+    buttonText: string;
+    onContact?: () => void;
+  };
+}
+
+const FaqItem = ({ question, answer, index }: { question: string; answer: string; index: number }) => {
+  const [isOpen, setIsOpen] = React.useState(false);
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 10 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.3, delay: index * 0.1 }}
+      viewport={{ once: true }}
+      className={cn(
+        "group rounded-lg border border-teal-500/20 backdrop-blur-sm transition-all duration-200",
+        isOpen
+          ? "bg-gradient-to-br from-teal-900/20 via-slate-800/30 to-blue-900/20"
+          : "hover:bg-teal-900/10"
+      )}
+    >
+      <Button
+        variant="ghost"
+        onClick={() => setIsOpen(!isOpen)}
+        className="w-full px-6 py-4 h-auto justify-between hover:bg-transparent"
+      >
+        <h3 className={cn(
+          "text-base font-medium transition-colors duration-200 text-left",
+          isOpen ? "text-teal-200" : "text-slate-300"
+        )}>
+          {question}
+        </h3>
+        <motion.div
+          animate={{ rotate: isOpen ? 180 : 0 }}
+          transition={{ duration: 0.2 }}
+          className={cn(
+            "flex-shrink-0 transition-colors duration-200",
+            isOpen ? "text-teal-400" : "text-slate-400"
+          )}
+        >
+          <ChevronDown className="h-4 w-4" />
+        </motion.div>
+      </Button>
+      
+      <AnimatePresence initial={false}>
+        {isOpen && (
+          <motion.div
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: "auto", opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.2 }}
+          >
+            <div className="px-6 pb-4 pt-2">
+              <motion.p
+                initial={{ y: -10, opacity: 0 }}
+                animate={{ y: 0, opacity: 1 }}
+                exit={{ y: -10, opacity: 0 }}
+                className="text-sm text-slate-400 leading-relaxed"
+              >
+                {answer}
+              </motion.p>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </motion.div>
+  );
+};
+
+const FaqSection = ({ title, description, items, contactInfo }: FaqSectionProps) => {
+  return (
+    <section className="py-20 px-4 relative">
+      <div className="absolute inset-0 bg-gradient-to-b from-transparent via-blue-900/5 to-transparent" />
+      
+      <div className="container mx-auto relative z-10">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6 }}
+          viewport={{ once: true }}
+          className="max-w-2xl mx-auto text-center mb-12"
+        >
+          <h2 className="text-4xl md:text-5xl font-bold mb-4 bg-gradient-to-r from-teal-200 to-blue-200 bg-clip-text text-transparent">
+            {title}
+          </h2>
+          {description && (
+            <p className="text-xl text-slate-400">{description}</p>
+          )}
+        </motion.div>
+
+        <div className="max-w-2xl mx-auto space-y-3">
+          {items.map((item, index) => (
+            <FaqItem
+              key={index}
+              question={item.question}
+              answer={item.answer}
+              index={index}
+            />
+          ))}
+        </div>
+
+        {contactInfo && (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.3 }}
+            viewport={{ once: true }}
+            className="max-w-md mx-auto mt-12 p-6 rounded-lg text-center bg-gradient-to-br from-teal-900/20 to-blue-900/20 border border-teal-500/20 backdrop-blur-sm"
+          >
+            <div className="inline-flex items-center justify-center p-3 rounded-full bg-teal-500/20 mb-4">
+              <Mail className="h-5 w-5 text-teal-400" />
+            </div>
+            <p className="text-lg font-medium text-teal-200 mb-2">
+              {contactInfo.title}
+            </p>
+            <p className="text-sm text-slate-400 mb-6">
+              {contactInfo.description}
+            </p>
+            <Button 
+              onClick={contactInfo.onContact}
+              className="bg-gradient-to-r from-teal-500 to-blue-500 hover:from-teal-600 hover:to-blue-600 text-white"
+            >
+              {contactInfo.buttonText}
+            </Button>
+          </motion.div>
+        )}
+      </div>
+    </section>
+  );
+};
+
+// Main Component
+const BengaliCultureWebsite = () => {
+  const faqItems = [
+    {
+      question: "What type of Bengali content do you offer?",
+      answer: "We provide a comprehensive collection including classic and contemporary Bengali literature, films, music, cultural documentaries, language learning materials, and interactive cultural experiences. Our content spans from Rabindranath Tagore's works to modern Bengali cinema and music."
+    },
+    {
+      question: "Is this suitable for Bengali language beginners?",
+      answer: "Absolutely! We offer structured learning paths for all levels. Beginners can start with basic alphabet and pronunciation guides, while advanced learners can dive into complex literature and cultural nuances. Our interactive lessons include audio pronunciation and cultural context."
+    },
+    {
+      question: "How often is new content added?",
+      answer: "We add fresh content weekly, including new episodes of cultural series, recently published literature, latest Bengali films, and seasonal cultural celebrations. Subscribers get early access to exclusive content and cultural events."
+    },
+    {
+      question: "Can I access content offline?",
+      answer: "Yes! Premium subscribers can download content for offline viewing and learning. This includes audio lessons, e-books, and selected video content. Perfect for learning on the go or in areas with limited internet connectivity."
+    },
+    {
+      question: "Do you offer community features?",
+      answer: "Our platform includes discussion forums, live cultural events, virtual book clubs, and language exchange opportunities. Connect with fellow Bengali culture enthusiasts worldwide and participate in monthly cultural celebrations and festivals."
+    }
+  ];
+
+  return (
+    <div className="min-h-screen bg-slate-900 text-white relative overflow-hidden">
+      <WaveBackground />
+      
+      <HeroSection />
+      <TestimonialsSection />
+      <FaqSection
+        title="সচরাচর জিজ্ঞাসা"
+        description="Everything you need to know about your Bengali cultural journey"
+        items={faqItems}
+        contactInfo={{
+          title: "Still have questions?",
+          description: "আমরা আপনাকে সাহায্য করতে এখানে আছি",
+          buttonText: "Contact Support",
+          onContact: () => console.log("Contact support clicked")
+        }}
+      />
+    </div>
+  );
+};
+
+export default BengaliCultureWebsite;
